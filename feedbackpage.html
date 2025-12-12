@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feedback Survey</title>
+<style>
+/* === Body & Container === */
+body {
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #dfe9f3 0%, #ffffff 100%);
+  font-family: "Segoe UI", Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 20px;
+  min-height: 100vh;
+}
+
+.container {
+  animation: fadeIn 0.8s ease;
+  background: #ffffffd9;
+  backdrop-filter: blur(10px);
+  padding: 30px;
+  border-radius: 18px;
+  max-width: 520px;
+  width: 100%;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+  transform: translateY(0);
+  transition: 0.3s ease;
+}
+.container:hover { transform: translateY(-3px); }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === Titles === */
+h2 { text-align: center; color: #222; margin-bottom: 10px; }
+p { color: #555; text-align: center; }
+
+/* === Inputs === */
+label { display: block; margin-top: 18px; font-weight: 600; color: #333; }
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  font-size: 15px;
+  transition: 0.2s ease;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 6px rgba(0,123,255,0.3);
+}
+
+/* === Button === */
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 25px;
+  border: none;
+  background: #007bff;
+  color: white;
+  font-size: 17px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+button:hover { background: #005ed1; }
+
+/* === Response === */
+#responseMessage { text-align: center; font-weight: bold; margin-top: 15px; }
+
+/* === Flag-style Language Dropdown === */
+.lang-select { text-align: right; margin-bottom: 10px; }
+#languageSwitcher { font-size: 16px; padding: 6px 10px; border-radius: 8px; border: 1px solid #ccc; }
+
+/* === Star Rating === */
+.stars { display: flex; gap: 10px; font-size: 28px; cursor: pointer; justify-content: center; margin-top: 10px; }
+.star { transition: transform 0.2s ease; }
+.star:hover { transform: scale(1.3); }
+.star.active { color: gold; text-shadow: 0 0 10px rgba(255,215,0,0.7); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Language Selector -->
+  <div class="lang-select">
+    <select id="languageSwitcher">
+      <option value="en">🇬🇧 English</option>
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="fr">🇫🇷 Français</option>
+    </select>
+  </div>
+
+  <h2 id="title">We Value Your Feedback</h2>
+  <p id="subtitle">Please take a moment to fill out this short survey.</p>
+
+  <form id="surveyForm">
+    <label id="labelName">Your Name</label>
+    <input type="text" name="name" id="placeholderName" placeholder="Enter your name" required>
+
+    <label id="labelEmail">Your Email</label>
+    <input type="email" name="email" id="placeholderEmail" placeholder="Enter your email" required>
+
+    <label id="labelRating">Rate Your Experience</label>
+    <div class="stars" id="starRating">
+      <span class="star" data-value="1">★</span>
+      <span class="star" data-value="2">★</span>
+      <span class="star" data-value="3">★</span>
+      <span class="star" data-value="4">★</span>
+      <span class="star" data-value="5">★</span>
+    </div>
+    <input type="hidden" name="rating" id="ratingValue" value="0">
+
+    <label id="labelSatisfaction">How satisfied are you with our service?</label>
+    <select name="satisfaction" id="selectSatisfaction" required>
+      <option value="">Choose one</option>
+      <option id="optVerySat">Very Satisfied</option>
+      <option id="optSat">Satisfied</option>
+      <option id="optNeutral">Neutral</option>
+      <option id="optUnsat">Unsatisfied</option>
+      <option id="optVeryUnsat">Very Unsatisfied</option>
+    </select>
+
+    <label id="labelComments">Additional Comments</label>
+    <textarea name="comments" id="placeholderComments" placeholder="Write your feedback..."></textarea>
+
+    <button type="submit" id="buttonSubmit">Submit Feedback</button>
+    <p id="responseMessage"></p>
+  </form>
+</div>
+
+<script>
+// === STAR RATING SYSTEM ===
+const stars = document.querySelectorAll(".star");
+const ratingValue = document.getElementById("ratingValue");
+stars.forEach(star => {
+  star.addEventListener("click", () => {
+    const value = star.getAttribute("data-value");
+    ratingValue.value = value; // important: hidden input value
+    stars.forEach(s => s.classList.remove("active"));
+    for (let i = 0; i < value; i++) stars[i].classList.add("active");
+  });
+});
+
+// === MULTILANGUAGE WITH LOCALSTORAGE ===
+const translations = {
+  en: {title:"We Value Your Feedback", subtitle:"Please take a moment to fill out this short survey.", name:"Your Name", email:"Your Email", rating:"Rate Your Experience", satisfaction:"How satisfied are you with our service?", opts:["Choose one","Very Satisfied","Satisfied","Neutral","Unsatisfied","Very Unsatisfied"], comments:"Additional Comments", placeholderName:"Enter your name", placeholderEmail:"Enter your email", placeholderComments:"Write your feedback...", button:"Submit Feedback", msgSuccess:"Thank you! Your feedback has been submitted.", msgError:"Error submitting feedback. Please try again."},
+  de: {title:"Wir schätzen Ihr Feedback", subtitle:"Bitte nehmen Sie sich einen Moment Zeit, um diese kurze Umfrage auszufüllen.", name:"Ihr Name", email:"Ihre E-Mail", rating:"Bewerten Sie Ihre Erfahrung", satisfaction:"Wie zufrieden sind Sie mit unserem Service?", opts:["Bitte wählen","Sehr zufrieden","Zufrieden","Neutral","Unzufrieden","Sehr unzufrieden"], comments:"Zusätzliche Kommentare", placeholderName:"Geben Sie Ihren Namen ein", placeholderEmail:"Geben Sie Ihre E-Mail ein", placeholderComments:"Schreiben Sie Ihr Feedback...", button:"Feedback senden", msgSuccess:"Danke! Ihr Feedback wurde übermittelt.", msgError:"Fehler beim Senden. Bitte versuchen Sie es erneut."},
+  fr: {title:"Nous apprécions votre avis", subtitle:"Veuillez prendre un moment pour remplir ce court sondage.", name:"Votre nom", email:"Votre e-mail", rating:"Évaluez votre expérience", satisfaction:"Êtes-vous satisfait de notre service ?", opts:["Choisissez une option","Très satisfait","Satisfait","Neutre","Insatisfait","Très insatisfait"], comments:"Commentaires supplémentaires", placeholderName:"Entrez votre nom", placeholderEmail:"Entrez votre e-mail", placeholderComments:"Écrivez votre avis...", button:"Envoyer le feedback", msgSuccess:"Merci ! Votre avis a été envoyé.", msgError:"Erreur lors de l’envoi. Veuillez réessayer."}
+};
+
+let currentLang = localStorage.getItem("surveyLang") || "en";
+document.getElementById("languageSwitcher").value = currentLang;
+
+function applyLanguage() {
+  const t = translations[currentLang];
+  document.getElementById("title").textContent = t.title;
+  document.getElementById("subtitle").textContent = t.subtitle;
+  document.getElementById("labelName").textContent = t.name;
+  document.getElementById("labelEmail").textContent = t.email;
+  document.getElementById("labelRating").textContent = t.rating;
+  document.getElementById("labelSatisfaction").textContent = t.satisfaction;
+  document.getElementById("labelComments").textContent = t.comments;
+  document.getElementById("placeholderName").placeholder = t.placeholderName;
+  document.getElementById("placeholderEmail").placeholder = t.placeholderEmail;
+  document.getElementById("placeholderComments").placeholder = t.placeholderComments;
+  document.getElementById("buttonSubmit").textContent = t.button;
+  const opts = t.opts;
+  document.querySelector("#selectSatisfaction option:nth-child(1)").textContent = opts[0];
+  document.getElementById("optVerySat").textContent = opts[1];
+  document.getElementById("optSat").textContent = opts[2];
+  document.getElementById("optNeutral").textContent = opts[3];
+  document.getElementById("optUnsat").textContent = opts[4];
+  document.getElementById("optVeryUnsat").textContent = opts[5];
+}
+applyLanguage();
+document.getElementById("languageSwitcher").addEventListener("change", function () {
+  currentLang = this.value;
+  localStorage.setItem("surveyLang", currentLang);
+  applyLanguage();
+});
+
+// === GOOGLE SHEETS SUBMISSION ===
+document.getElementById("surveyForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  
+  const scriptURL = "https://script.google.com/macros/s/AKfycbw64DLQOALwnJesppyYxtWlD9DXj42eqb3zg6oCGJ3t8qnaAiNg9nhLZ0ABEbegJr1p_Q/exec";
+  const form = new FormData(this);
+
+  console.log([...form.entries()]);  // DEBUG: shows what data is being sent
+
+  fetch(scriptURL, { method: "POST", body: form })
+    .then(() => {
+      document.getElementById("responseMessage").style.color = "green";
+      document.getElementById("responseMessage").textContent = translations[currentLang].msgSuccess;
+      this.reset();
+    })
+    .catch(() => {
+      document.getElementById("responseMessage").style.color = "red";
+      document.getElementById("responseMessage").textContent = translations[currentLang].msgError;
+    });
+});
+</script>
+
+</body>
+</html>
